@@ -1,2 +1,7 @@
+User-agent: LinkedInBot
+Allow: /$
+Allow: /counterlap-social.png$
+Disallow: /
+
 User-agent: *
 Disallow: /

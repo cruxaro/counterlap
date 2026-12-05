@@ -20,8 +20,6 @@ export default defineConfig(({ command, mode }) => ({
           { tag: 'title', children: brand.name.replaceAll('&', '&amp;').replaceAll('<', '&lt;') },
           { tag: 'meta', attrs: { name: 'description', content: brand.description } },
           { tag: 'meta', attrs: { name: 'application-name', content: brand.name } },
-          { tag: 'meta', attrs: { property: 'og:title', content: brand.name } },
-          { tag: 'meta', attrs: { property: 'og:description', content: brand.tagline + ' ' + brand.description } },
           { tag: 'meta', attrs: { name: 'workstation-build', content: mode } },
           { tag: 'link', attrs: { rel: 'icon', type: 'image/svg+xml', href: './' + brand.icon } },
         ];

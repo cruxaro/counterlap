@@ -6,11 +6,14 @@ from html.parser import HTMLParser
 import json
 from pathlib import Path, PurePosixPath
 import re
+from struct import unpack
 import sys
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 BREAKWATER = ROOT / "data/synthetic/breakwater-race.json"
+PUBLIC_URL = "https://counterlap.sidbajoji.dev/"
+SOCIAL_IMAGE = "counterlap-social.png"
 
 
 class ReleaseError(Exception):
@@ -62,7 +65,7 @@ def audit(directory, brand):
     if directory.is_symlink() or any(path.is_symlink() for path in paths):
         raise ReleaseError("The build contains a symbolic link.")
     files = {path.relative_to(directory).as_posix(): path for path in paths if path.is_file()}
-    fixed = {"index.html", "robots.txt", "LICENSE.txt", "THIRD-PARTY-LICENSES.md", brand["icon"]}
+    fixed = {"index.html", "robots.txt", "LICENSE.txt", "THIRD-PARTY-LICENSES.md", brand["icon"], SOCIAL_IMAGE}
     required = [
         r"assets/index-[A-Za-z0-9_-]+\.js",
         r"assets/index-[A-Za-z0-9_-]+\.css",
@@ -81,9 +84,23 @@ def audit(directory, brand):
         "description": brand["description"],
         "og:title": brand["name"],
         "og:description": brand["tagline"] + " " + brand["description"],
+        "og:image": PUBLIC_URL + SOCIAL_IMAGE,
+        "og:url": PUBLIC_URL,
+        "og:type": "website",
     }
     if any(page.metadata.get(key) != content for key, content in expected_brand.items()):
         raise ReleaseError("Entry-page branding differs from the product configuration.")
+    expected_robots = [
+        "User-agent: LinkedInBot", "Allow: /$", f"Allow: /{SOCIAL_IMAGE}$", "Disallow: /",
+        "", "User-agent: *", "Disallow: /",
+    ]
+    if files["robots.txt"].read_text(encoding="utf8").splitlines() != expected_robots:
+        raise ReleaseError("Expected only the homepage and preview image to be open to LinkedInBot.")
+    image = files[SOCIAL_IMAGE].read_bytes()
+    if (len(image) < 24 or len(image) > 5_000_000
+            or image[:16] != b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR"
+            or unpack(">II", image[16:24]) != (1200, 630)):
+        raise ReleaseError("Expected a 1200 × 630 PNG social preview within LinkedIn's size limit.")
     if page.references != {brand["icon"], "LICENSE.txt", script, style}:
         raise ReleaseError("Unexpected or missing HTML asset references.")
     data = files[dataset].read_bytes()
