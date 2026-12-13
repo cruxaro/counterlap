@@ -6,7 +6,7 @@ An independent motorsport analysis workstation. Counterlap replays a race
 deterministically and shows the evidence behind each analytical result. The project
 is unaffiliated with Formula 1, the FIA, any team, driver, or data provider.
 
-**[Open the Counterlap v0.1.0 demo](https://counterlap.sidbajoji.dev/)** ·
+**[Run the synthetic Breakwater demo locally](#quick-start)** ·
 [Changelog](CHANGELOG.md)
 
 [![Breakwater replay with timing tower, circuit and synchronized playback](docs/assets/replay.jpg)](docs/assets/replay.jpg)
