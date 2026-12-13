@@ -1,9 +1,10 @@
 # Release process
 
-Counterlap is published from the [public repository](https://github.com/orivstelq/counterlap)
-to the [synthetic-only demo](https://counterlap.sidbajoji.dev/) using GitHub Pages.
-The npm package remains private. See [release verification](release-verification.md)
-for the recorded browser, privacy, artifact and performance checks.
+The [synthetic Breakwater demo](https://counterlap.sidbajoji.dev/) runs on
+Cloudflare Workers Static Assets. It serves the audited default build with the
+original Breakwater fixture and bundled licenses. The npm package remains
+private. See [release verification](release-verification.md) for the recorded
+browser, privacy, artifact and performance checks.
 
 The [brand configuration](../src/app/brand.json) supplies the lowercase
 wordmark, tagline, description, palette and reference to the
@@ -20,7 +21,21 @@ paths and the license notices. The opt-in local build is a separate directory an
 fails the public audit.
 
 Run `python3.14 tools/audit_public_build.py --require-approved-brand` to verify
-the approved identity and static artifact. Pages runs this check before upload.
+the approved identity and static artifact.
+
+## Static demo verification
+
+Build and audit `dist/` at the approved commit. Record the SHA-256 of each
+file and upload that directory as Workers Static Assets with no Worker script or
+service bindings. Open the preview signed out and compare the served files with
+their checksums. Open Breakwater and switch to Telemetry to verify the demo.
+Repeat the checks at the custom domain after routing it to the verified upload.
+
+## Original GitHub Pages publication
+
+The [original repository](https://github.com/orivstelq/counterlap) published
+the v0.1.0 demo through GitHub Pages. The following workflow and checklist
+describe that deployment.
 
 [The Pages workflow](../.github/workflows/pages.yml) runs only on manual dispatch
 with confirmation on `main`. It installs locked dependencies, runs TypeScript and
@@ -29,7 +44,7 @@ audits the contents before uploading `dist/`. Build permissions are read-only.
 The dependent deploy job uses Pages and OIDC write permissions and the
 `github-pages` environment. See [GitHub Pages workflow documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
 
-## Publication checklist
+### Original publication checklist
 
 1. Confirm the authorized release version, exact `main` commit, hosted CI,
    reachable-history audit, and publication-specific artifact audit.
@@ -38,8 +53,8 @@ The dependent deploy job uses Pages and OIDC write permissions and the
    Check the resulting deployment and compare its files against the audited
    artifact. Verify all four workspaces and confirm public import stays disabled.
 3. Verify custom-domain DNS, certificate validity and HTTPS enforcement.
-   GitHub verifies ownership of `counterlap.sidbajoji.dev` through a scoped TXT
-   record. The DNS-only CNAME points to `orivstelq.github.io`.
+   GitHub verified ownership of `counterlap.sidbajoji.dev` through a scoped TXT
+   record. The DNS-only CNAME pointed to `orivstelq.github.io`.
 4. Create an annotated version tag on the verified release commit. Push that
    tag and publish the GitHub release using the [changelog](../CHANGELOG.md).
    Keep historical datasets, caches, screenshots and build artifacts out of
